@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ../apps/frontend
+      dockerfile: ../../docker/frontend.Dockerfile
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Node.js デバッグポート
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8787
+      - DEBUG=*
+    volumes:
+      - ../apps/frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    command: npm run dev
+    # デバッグ用設定
+    stdin_open: true
+    tty: true
+
+  backend:
+    build:
+      context: ../apps/backend
+      dockerfile: ../../docker/backend.Dockerfile
+    ports:
+      - "8787:8787"
+      - "9230:9230"  # Wrangler デバッグポート
+    environment:
+      - NODE_ENV=development
+      - DEBUG=*
+      - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}
+      - CLOUDFLARE_ACCOUNT_ID=${CLOUDFLARE_ACCOUNT_ID:-}
+    volumes:
+      - ../apps/backend:/app
+      - /app/node_modules
+      - /app/wasm-src:/app/wasm-src  # WASM ソースコード
+    command: npm run dev:debug
+    # デバッグ用設定
+    stdin_open: true
+    tty: true
+
+networks:
+  default:
+    driver: bridge

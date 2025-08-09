@@ -1,0 +1,31 @@
+{
+  "name": "@media-morph/backend",
+  "version": "0.0.1",
+  "description": "Media processing API with Hono",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev src/index.ts --port 8787 --host 0.0.0.0",
+    "dev:debug": "wrangler dev src/index.ts --port 8787 --host 0.0.0.0 --inspect",
+    "dev:local": "node --loader tsx/esm --inspect=0.0.0.0:9230 src/local-server.ts",
+    "deploy": "wrangler deploy --minify src/index.ts",
+    "build": "esbuild src/index.ts --bundle --outfile=dist/index.js --format=esm --platform=node",
+    "build:wasm": "cd wasm-src && ./build.sh",
+    "lint": "eslint src --ext .ts,.tsx",
+    "test": "echo \"Tests not implemented\" && exit 0"
+  },
+  "dependencies": {
+    "hono": "^4.0.0",
+    "@hono/cors": "^1.0.0",
+    "@hono/node-server": "^1.8.0",
+    "@squoosh/lib": "^0.5.3",
+    "@squoosh/cli": "^0.7.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "@types/node": "^20.11.19",
+    "esbuild": "^0.20.1",
+    "eslint": "^8.56.0",
+    "typescript": "^5.3.3",
+    "wrangler": "^3.28.2"
+  }
+}
